@@ -1,0 +1,37 @@
+Approximate the W1700K FCC power limits in the local US regdb override.
+
+This tree still uses the legacy db.txt parser, so regulatory power limits
+must be expressed as whole-dBm values per frequency rule. Apply the device's
+published limits conservatively where they materially differ from upstream:
+
+- 2.4 GHz already uses 30 dBm, which is the nearest whole-dBm approximation
+  to the reported 29.5 dBm conducted limit, so leave it unchanged.
+- Raise US UNII-1 from 23 dBm to 29 dBm to better match the W1700K AP grant.
+- Raise US 6 GHz from 12 dBm to 29 dBm EIRP for Low Power Indoor operation.
+
+Do not encode the higher AFC / Standard Power 6 GHz figures here. The current
+stack has no AFC enforcement path, and the old parser cannot describe those
+conditional limits safely.
+---
+--- a/db.txt
++++ b/db.txt
+@@ -2080,8 +2080,8 @@
+ 	# S1G Channel 37-51
+ 	(920 - 928 @ 8), (30)
+ 	(2400 - 2472 @ 40), (30)
+-	# 5.15 ~ 5.25 GHz: 30 dBm for master mode, 23 dBm for clients
+-	(5150 - 5250 @ 80), (23), AUTO-BW
++	# Local target: approximate the W1700K UNII-1 AP grant to 29 dBm
++	(5150 - 5250 @ 80), (29), AUTO-BW
+ 	(5250 - 5350 @ 80), (24), DFS, AUTO-BW
+ 	# This range ends at 5725 MHz, but channel 144 extends to 5730 MHz.
+ 	# Since 5725 ~ 5730 MHz belongs to the next range which has looser
+@@ -2094,7 +2094,7 @@
+ 	(5850 - 5895 @ 40), (27), NO-OUTDOOR, AUTO-BW, NO-IR
+ 	# 6g band
+ 	# https://www.federalregister.gov/documents/2020/05/26/2020-11236/unlicensed-use-of-the-6ghz-band
+-	(5925 - 7125 @ 320), (12), NO-OUTDOOR
++	(5925 - 7125 @ 320), (29), NO-OUTDOOR
+ 	# 60g band
+ 	# reference: section IV-D https://docs.fcc.gov/public/attachments/FCC-16-89A1.pdf
+ 	# channels 1-6 EIRP=40dBm(43dBm peak)

@@ -1,0 +1,28 @@
+From 9b835526b225a2d1c34c75f360d224395432f174 Mon Sep 17 00:00:00 2001
+From: Ziyang Huang <hzyitc@outlook.com>
+Date: Mon, 30 Mar 2026 22:58:49 +0800
+Subject: [PATCH] net: airoha: npu: use direct firmware loading
+
+The NPU driver probes before the root filesystem is mounted. With the
+firmware user helper enabled, request_firmware() waits for a helper which
+cannot run yet and eventually fails after the firmware-loading timeout.
+Use request_firmware_direct() so an absent early-boot firmware immediately
+returns -ENOENT and the existing probe-defer path can retry after rootfs is
+available.
+
+Signed-off-by: Ziyang Huang <hzyitc@outlook.com>
+---
+ drivers/net/ethernet/airoha/airoha_npu.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/drivers/net/ethernet/airoha/airoha_npu.c
++++ b/drivers/net/ethernet/airoha/airoha_npu.c
+@@ -202,7 +202,7 @@ static int airoha_npu_load_firmware(struct device *dev, void __iomem *addr,
+ 	const struct firmware *fw;
+ 	int ret;
+ 
+-	ret = request_firmware(&fw, fw_name, dev);
++	ret = request_firmware_direct(&fw, fw_name, dev);
+ 	if (ret)
+ 		return ret == -ENOENT ? -EPROBE_DEFER : ret;
+ 

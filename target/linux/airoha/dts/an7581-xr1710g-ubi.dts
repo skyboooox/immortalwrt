@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+
+/*
+ * XR1710G shares its SoC, flash layout, radios, fan controller, and external
+ * 10GbE PHY wiring with the W1700K. Keep those proven definitions in one
+ * place and override the XR1710G identity and board-specific Ethernet LEDs.
+ */
+#include "an7581-w1700k-ubi.dts"
+
+/ {
+	model = "Gemtek XR1710G (OpenWrt U-Boot layout)";
+	compatible = "gemtek,xr1710g-ubi", "airoha,an7581", "airoha,en7581";
+};
+
+/* W1700K drives these four LAN LEDs as GPIOs; XR1710G uses switch LEDs. */
+&{/leds/led-4} {
+	status = "disabled";
+};
+
+&{/leds/led-5} {
+	status = "disabled";
+};
+
+&{/leds/led-6} {
+	status = "disabled";
+};
+
+&{/leds/led-7} {
+	status = "disabled";
+};
+
+&en7581_pinctrl {
+	gswp1_led0_pins: gswp1-led0-pins {
+		mux {
+			function = "phy1_led0";
+			pins = "gpio33";
+		};
+	};
+
+	gswp1_led1_pins: gswp1-led1-pins {
+		mux {
+			function = "phy1_led1";
+			pins = "gpio43";
+		};
+	};
+
+	gswp2_led0_pins: gswp2-led0-pins {
+		mux {
+			function = "phy2_led0";
+			pins = "gpio34";
+		};
+	};
+
+	gswp2_led1_pins: gswp2-led1-pins {
+		mux {
+			function = "phy2_led1";
+			pins = "gpio44";
+		};
+	};
+};
+
+&gsw_phy1 {
+	pinctrl-names = "gbe-led";
+	pinctrl-0 = <&gswp1_led0_pins>, <&gswp1_led1_pins>;
+};
+
+&gsw_phy1_led0 {
+	function = LED_FUNCTION_LAN;
+	color = <LED_COLOR_ID_GREEN>;
+	status = "okay";
+	active-low;
+};
+
+&gsw_phy1_led1 {
+	function = LED_FUNCTION_LAN;
+	color = <LED_COLOR_ID_AMBER>;
+	status = "okay";
+	active-low;
+};
+
+&gsw_phy2 {
+	pinctrl-names = "gbe-led";
+	pinctrl-0 = <&gswp2_led0_pins>, <&gswp2_led1_pins>;
+};
+
+&gsw_phy2_led0 {
+	function = LED_FUNCTION_LAN;
+	color = <LED_COLOR_ID_GREEN>;
+	status = "okay";
+	active-low;
+};
+
+&gsw_phy2_led1 {
+	function = LED_FUNCTION_LAN;
+	color = <LED_COLOR_ID_AMBER>;
+	status = "okay";
+	active-low;
+};
